@@ -33,17 +33,22 @@ Many apps show web content, such as a shop, a help centre or a booking page, in 
 
 ## Test results
 
-Fill in one row per run. Copy the phone's facts with the app's **Copy for the test notes** button.
+One row per way and run. The phone's facts come from the app's **Copy for the test notes** button.
 
-| Date | Phone or emulator, and Android | Browser for Custom Tabs | TensorPass app | Way | What the chat offered | Hand-over and return |
-| --- | --- | --- | --- | --- | --- | --- |
-| | | | | Custom Tab | | |
-| | | | | WebView | | |
-| | | | | Default browser | | |
+| Date | Phone or emulator, and Android | Browser for Custom Tabs | TensorPass app | Way | Route label in the app | What the chat offered | Hand-over and return |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 22 Dec 2026 | Emulator, Medium Phone, API 37 | com.android.chrome | Not checked yet | Custom Tab | Use TensorPass | Free answers on first load, same as the other ways. Sign-in step not reached yet | Not tried yet |
+| 22 Dec 2026 | Emulator, Medium Phone, API 37 | com.android.chrome | Not checked yet | WebView | A link to the AI Wallet page | Free answers on first load. Sign-in step not reached yet | Not tried yet |
+| 22 Dec 2026 | Emulator, Medium Phone, API 37 | com.android.chrome | Not checked yet | Default browser | Use TensorPass | Free answers on first load. Sign-in step not reached yet | Not tried yet |
 
 ## Findings
 
-_To be written from the test results above._
+First run, 22 December 2026, on an Android emulator (Medium Phone, API 37) with Chrome as the browser for Custom Tabs and links, opening https://tensorpass.app:
+
+- The app's route labels match the SDK's rule: the Custom Tab and the default browser, both Chrome, get Use TensorPass, and the WebView, whose user agent carries `; wv)`, gets a link to the AI Wallet page.
+- On first load the three ways look the same. tensorpass.app passes a site key, so every visitor starts with 3 free answers and sees no sign-in step until those are used.
+
+Not yet observed, for the next run: the sign-in step itself in each way, the hand-over from a Custom Tab to the TensorPass app and back to the tab, and the same checks on a real phone and in Samsung Internet or Firefox.
 
 ## License
 
