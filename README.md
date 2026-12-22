@@ -8,13 +8,18 @@ A small Kotlin and Jetpack Compose app that opens one page built with [AI Connec
 | In-app WebView | A `WebView` inside the app; its user agent carries `; wv)` | A link to the AI Wallet page, with no hand-over |
 | Default browser | A plain `ACTION_VIEW` link | Same as the Custom Tab, for a baseline |
 
+Each way's card on the home screen says what AI Connect's sign-in step will offer there, by a Kotlin port of the SDK's `androidBrowserOf` and `androidRoute`. For the WebView the app reads its real user agent. For a Custom Tab and the default browser it goes by the browser's package, since an app cannot read another browser's user agent, and says "can't tell" for a browser it doesn't know.
+
+On a site that passes a site key, such as tensorpass.app, every visitor first gets 3 free answers in 24 hours with no sign-in, so the three ways look the same until those are used. The route shows at the sign-in step after them. A Custom Tab shares the browser's storage, so it shares that browser's count; the WebView keeps its own.
+
 ## Why it exists
 
 Many apps show web content, such as a shop, a help centre or a booking page, in a Custom Tab or a WebView. A site that adds AI Connect's chat reaches those visitors too. This app makes it quick to check, on a real phone, what each of those visitors sees, and it handles the links a page hands to Android (`intent:`, `market:`, Google Play pages) the way a host app should.
 
 ## What is in it
 
-- `LinkRouting.kt`: pure Kotlin rules for which navigations stay in the WebView and which go to Android, plus the same `; wv)` check that AI Connect's `walletRoute.ts` uses. Covered by JVM unit tests.
+- `LinkRouting.kt`: pure Kotlin rules for which navigations stay in the WebView and which go to Android, plus a port of the browser sorting and route rule in AI Connect's `walletRoute.ts`. Covered by JVM unit tests.
+- `BrowserPackages.kt`: the kind of browser behind a Custom Tab or a link, from its package name.
 - `ExternalLinks.kt`: opens `intent:` addresses safely. A page can write any intent address, so the app adds `CATEGORY_BROWSABLE` and clears the component and selector before starting it, and uses `browser_fallback_url` only when it is an https address.
 - `CustomTabs.kt`: opens the page in a Custom Tab with `androidx.browser`.
 - `Diagnostics.kt`: reads whether the TensorPass app is installed, which browser serves Custom Tabs, the WebView package and the Android version, with a button that copies them for test notes.
@@ -30,7 +35,7 @@ Many apps show web content, such as a shop, a help centre or a booking page, in 
 
 Fill in one row per run. Copy the phone's facts with the app's **Copy for the test notes** button.
 
-| Date | Phone and Android | Browser for Custom Tabs | TensorPass app | Way | What the chat offered | Hand-over and return |
+| Date | Phone or emulator, and Android | Browser for Custom Tabs | TensorPass app | Way | What the chat offered | Hand-over and return |
 | --- | --- | --- | --- | --- | --- | --- |
 | | | | | Custom Tab | | |
 | | | | | WebView | | |

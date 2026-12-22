@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.lesmana.aiconnect.Diagnostics
 import dev.lesmana.aiconnect.LinkRouting
+import dev.lesmana.aiconnect.WalletRoute
 
 private const val DEFAULT_URL = "https://tensorpass.app"
 
@@ -55,7 +56,8 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "Open a page that uses AI Connect three ways and compare what its chat offers you.",
+                "Open a page that uses AI Connect three ways. Each card says what AI Connect's sign-in step offers " +
+                    "there, by the SDK's own rule. On a site with free answers, that step comes after them.",
                 style = MaterialTheme.typography.bodyMedium,
             )
             OutlinedTextField(
@@ -70,23 +72,26 @@ fun HomeScreen(
             )
             RouteCard(
                 title = "Custom Tab",
-                expectation = "Runs in your browser's engine and user agent. In a Chromium browser the chat should " +
-                    "offer Use TensorPass, which hands over to the TensorPass app and comes back to this tab.",
+                expectation = "Runs in ${browserName(diagnostics.customTabsBrowser)}, with its engine and user agent.",
+                route = diagnostics.customTabRoute,
                 action = "Open in Custom Tab",
                 enabled = url != null,
                 onClick = { url?.let(onOpenCustomTab) },
             )
             RouteCard(
                 title = "In-app WebView",
-                expectation = "The user agent carries \"; wv)\", which AI Connect reads as a web view. Its README " +
-                    "says the connect window then links to the AI Wallet page instead of offering Use TensorPass.",
+                expectation = "This app's own WebView. Its user agent carries \"; wv)\", which AI Connect reads " +
+                    "as a web view.",
+                route = diagnostics.webViewRoute,
                 action = "Open in WebView",
                 enabled = url != null,
                 onClick = { url?.let(onOpenWebView) },
             )
             RouteCard(
                 title = "Default browser",
-                expectation = "The baseline: the page as a visitor who taps a link outside any app sees it.",
+                expectation = "The baseline: ${browserName(diagnostics.defaultBrowser)}, as for a visitor who taps " +
+                    "a link outside any app.",
+                route = diagnostics.browserRoute,
                 action = "Open in browser",
                 enabled = url != null,
                 onClick = { url?.let(onOpenBrowser) },
@@ -96,12 +101,27 @@ fun HomeScreen(
     }
 }
 
+// The visitor's browser by its package, or a plain word when there is none.
+private fun browserName(packageName: String?): String = packageName ?: "the phone's browser"
+
 @Composable
-private fun RouteCard(title: String, expectation: String, action: String, enabled: Boolean, onClick: () -> Unit) {
+private fun RouteCard(
+    title: String,
+    expectation: String,
+    route: WalletRoute?,
+    action: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(expectation, style = MaterialTheme.typography.bodySmall)
+            Text(
+                "Sign-in step: ${route?.label ?: "can't tell from this browser's package"}",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
             Button(onClick = onClick, enabled = enabled) { Text(action) }
         }
     }

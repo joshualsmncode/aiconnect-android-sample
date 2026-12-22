@@ -7,6 +7,16 @@ import java.net.URI
 /** Where a page's navigation goes. */
 enum class LinkTarget { STAY_IN_WEBVIEW, HAND_TO_ANDROID }
 
+/** The four kinds of Android browser that AI Connect's `androidBrowserOf` in walletRoute.ts tells apart. */
+enum class AndroidBrowser { CHROMIUM, FIREFOX, WEBVIEW, OTHER }
+
+/** What AI Connect offers a visitor without the wallet, for each kind of Android browser. */
+enum class WalletRoute(val label: String) {
+    USE_TENSORPASS("Use TensorPass, which hands over to the TensorPass app"),
+    FIREFOX_ADD_ON("Add to Firefox, from Firefox Add-ons"),
+    WALLET_PAGE("A link to the AI Wallet page, with no hand-over"),
+}
+
 object LinkRouting {
     /** The TensorPass app on Google Play, which holds AI Wallet on Android. */
     const val TENSORPASS_PACKAGE = "app.tensorpass.aiwallet"
@@ -33,6 +43,29 @@ object LinkRouting {
     }
 
     fun isAndroidWebView(userAgent: String): Boolean = WEBVIEW_USER_AGENT.containsMatchIn(userAgent)
+
+    private val ANDROID = Regex("""\bAndroid\b""")
+    private val FIREFOX = Regex("""\bFirefox/""")
+    private val CHROME = Regex("""\bChrome/\d""")
+
+    /**
+     * The same checks, in the same order, as `androidBrowserOf` in AI Connect's walletRoute.ts. Returns null for
+     * a user agent that is not Android's.
+     */
+    fun androidBrowserOf(userAgent: String): AndroidBrowser? = when {
+        !ANDROID.containsMatchIn(userAgent) -> null
+        FIREFOX.containsMatchIn(userAgent) -> AndroidBrowser.FIREFOX
+        WEBVIEW_USER_AGENT.containsMatchIn(userAgent) -> AndroidBrowser.WEBVIEW
+        CHROME.containsMatchIn(userAgent) -> AndroidBrowser.CHROMIUM
+        else -> AndroidBrowser.OTHER
+    }
+
+    /** As `androidRoute` in walletRoute.ts: only a Chromium browser gets the hand-over to the app. */
+    fun routeOf(browser: AndroidBrowser): WalletRoute = when (browser) {
+        AndroidBrowser.CHROMIUM -> WalletRoute.USE_TENSORPASS
+        AndroidBrowser.FIREFOX -> WalletRoute.FIREFOX_ADD_ON
+        AndroidBrowser.WEBVIEW, AndroidBrowser.OTHER -> WalletRoute.WALLET_PAGE
+    }
 
     /** Only https pages are opened, since AI Connect's site key works on https origins and localhost. */
     fun normalise(input: String): String? {
